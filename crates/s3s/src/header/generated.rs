@@ -266,6 +266,8 @@ pub const X_AMZ_MP_OBJECT_SIZE: HeaderName = HeaderName::from_static("x-amz-mp-o
 
 pub const X_AMZ_MP_PARTS_COUNT: HeaderName = HeaderName::from_static("x-amz-mp-parts-count");
 
+pub const X_AMZ_MULTIPART_UPLOAD_STATUS: HeaderName = HeaderName::from_static("x-amz-multipart-upload-status");
+
 pub const X_AMZ_OBJECT_ANNOTATION_DIRECTIVE: HeaderName = HeaderName::from_static("x-amz-object-annotation-directive");
 
 pub const X_AMZ_OBJECT_ATTRIBUTES: HeaderName = HeaderName::from_static("x-amz-object-attributes");

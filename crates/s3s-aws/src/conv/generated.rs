@@ -4629,6 +4629,96 @@ impl AwsConversion for s3s::dto::GetObjectTorrentOutput {
     }
 }
 
+impl AwsConversion for s3s::dto::GetPartInput {
+    type Target = aws_sdk_s3::operation::get_part::GetPartInput;
+    type Error = S3Error;
+
+    fn try_from_aws(x: Self::Target) -> S3Result<Self> {
+        Ok(Self {
+            bucket: unwrap_from_aws(x.bucket, "bucket")?,
+            checksum_mode: try_from_aws(x.checksum_mode)?,
+            expected_bucket_owner: try_from_aws(x.expected_bucket_owner)?,
+            key: unwrap_from_aws(x.key, "key")?,
+            part_number: unwrap_from_aws(x.part_number, "part_number")?,
+            range: try_from_aws(x.range)?,
+            request_payer: try_from_aws(x.request_payer)?,
+            upload_id: unwrap_from_aws(x.upload_id, "upload_id")?,
+        })
+    }
+
+    fn try_into_aws(x: Self) -> S3Result<Self::Target> {
+        let mut y = Self::Target::builder();
+        y = y.set_bucket(Some(try_into_aws(x.bucket)?));
+        y = y.set_checksum_mode(try_into_aws(x.checksum_mode)?);
+        y = y.set_expected_bucket_owner(try_into_aws(x.expected_bucket_owner)?);
+        y = y.set_key(Some(try_into_aws(x.key)?));
+        y = y.set_part_number(Some(try_into_aws(x.part_number)?));
+        y = y.set_range(try_into_aws(x.range)?);
+        y = y.set_request_payer(try_into_aws(x.request_payer)?);
+        y = y.set_upload_id(Some(try_into_aws(x.upload_id)?));
+        y.build().map_err(S3Error::internal_error)
+    }
+}
+
+impl AwsConversion for s3s::dto::GetPartOutput {
+    type Target = aws_sdk_s3::operation::get_part::GetPartOutput;
+    type Error = S3Error;
+
+    fn try_from_aws(x: Self::Target) -> S3Result<Self> {
+        Ok(Self {
+            accept_ranges: try_from_aws(x.accept_ranges)?,
+            body: Some(try_from_aws(x.body)?),
+            bucket_key_enabled: try_from_aws(x.bucket_key_enabled)?,
+            checksum_crc32: try_from_aws(x.checksum_crc32)?,
+            checksum_crc32c: try_from_aws(x.checksum_crc32_c)?,
+            checksum_crc64nvme: try_from_aws(x.checksum_crc64_nvme)?,
+            checksum_md5: try_from_aws(x.checksum_md5)?,
+            checksum_sha1: try_from_aws(x.checksum_sha1)?,
+            checksum_sha256: try_from_aws(x.checksum_sha256)?,
+            checksum_sha512: try_from_aws(x.checksum_sha512)?,
+            checksum_xxhash128: try_from_aws(x.checksum_xxhash128)?,
+            checksum_xxhash3: try_from_aws(x.checksum_xxhash3)?,
+            checksum_xxhash64: try_from_aws(x.checksum_xxhash64)?,
+            content_length: try_from_aws(x.content_length)?,
+            content_range: try_from_aws(x.content_range)?,
+            e_tag: try_from_aws(x.e_tag)?,
+            multipart_upload_status: try_from_aws(x.multipart_upload_status)?,
+            request_charged: try_from_aws(x.request_charged)?,
+            ssekms_key_id: try_from_aws(x.ssekms_key_id)?,
+            server_side_encryption: try_from_aws(x.server_side_encryption)?,
+            storage_class: try_from_aws(x.storage_class)?,
+            version_id: try_from_aws(x.version_id)?,
+        })
+    }
+
+    fn try_into_aws(x: Self) -> S3Result<Self::Target> {
+        let mut y = Self::Target::builder();
+        y = y.set_accept_ranges(try_into_aws(x.accept_ranges)?);
+        y = y.set_body(try_into_aws(x.body)?);
+        y = y.set_bucket_key_enabled(try_into_aws(x.bucket_key_enabled)?);
+        y = y.set_checksum_crc32(try_into_aws(x.checksum_crc32)?);
+        y = y.set_checksum_crc32_c(try_into_aws(x.checksum_crc32c)?);
+        y = y.set_checksum_crc64_nvme(try_into_aws(x.checksum_crc64nvme)?);
+        y = y.set_checksum_md5(try_into_aws(x.checksum_md5)?);
+        y = y.set_checksum_sha1(try_into_aws(x.checksum_sha1)?);
+        y = y.set_checksum_sha256(try_into_aws(x.checksum_sha256)?);
+        y = y.set_checksum_sha512(try_into_aws(x.checksum_sha512)?);
+        y = y.set_checksum_xxhash128(try_into_aws(x.checksum_xxhash128)?);
+        y = y.set_checksum_xxhash3(try_into_aws(x.checksum_xxhash3)?);
+        y = y.set_checksum_xxhash64(try_into_aws(x.checksum_xxhash64)?);
+        y = y.set_content_length(try_into_aws(x.content_length)?);
+        y = y.set_content_range(try_into_aws(x.content_range)?);
+        y = y.set_e_tag(try_into_aws(x.e_tag)?);
+        y = y.set_multipart_upload_status(try_into_aws(x.multipart_upload_status)?);
+        y = y.set_request_charged(try_into_aws(x.request_charged)?);
+        y = y.set_ssekms_key_id(try_into_aws(x.ssekms_key_id)?);
+        y = y.set_server_side_encryption(try_into_aws(x.server_side_encryption)?);
+        y = y.set_storage_class(try_into_aws(x.storage_class)?);
+        y = y.set_version_id(try_into_aws(x.version_id)?);
+        Ok(y.build())
+    }
+}
+
 impl AwsConversion for s3s::dto::GetPublicAccessBlockInput {
     type Target = aws_sdk_s3::operation::get_public_access_block::GetPublicAccessBlockInput;
     type Error = S3Error;
@@ -6850,6 +6940,23 @@ impl AwsConversion for s3s::dto::MultipartUpload {
     }
 }
 
+impl AwsConversion for s3s::dto::MultipartUploadStatus {
+    type Target = aws_sdk_s3::types::MultipartUploadStatus;
+    type Error = S3Error;
+
+    fn try_from_aws(x: Self::Target) -> S3Result<Self> {
+        Ok(match x {
+            aws_sdk_s3::types::MultipartUploadStatus::Completed => Self::from_static(Self::COMPLETED),
+            aws_sdk_s3::types::MultipartUploadStatus::InProgress => Self::from_static(Self::IN_PROGRESS),
+            _ => Self::from(x.as_str().to_owned()),
+        })
+    }
+
+    fn try_into_aws(x: Self) -> S3Result<Self::Target> {
+        Ok(aws_sdk_s3::types::MultipartUploadStatus::from(x.as_str()))
+    }
+}
+
 impl AwsConversion for s3s::dto::NoSuchAnnotation {
     type Target = aws_sdk_s3::types::error::NoSuchAnnotation;
     type Error = S3Error;
@@ -6884,6 +6991,22 @@ impl AwsConversion for s3s::dto::NoSuchBucket {
 
 impl AwsConversion for s3s::dto::NoSuchKey {
     type Target = aws_sdk_s3::types::error::NoSuchKey;
+    type Error = S3Error;
+
+    fn try_from_aws(x: Self::Target) -> S3Result<Self> {
+        let _ = x;
+        Ok(Self {})
+    }
+
+    fn try_into_aws(x: Self) -> S3Result<Self::Target> {
+        let _ = x;
+        let y = Self::Target::builder();
+        Ok(y.build())
+    }
+}
+
+impl AwsConversion for s3s::dto::NoSuchPart {
+    type Target = aws_sdk_s3::types::error::NoSuchPart;
     type Error = S3Error;
 
     fn try_from_aws(x: Self::Target) -> S3Result<Self> {

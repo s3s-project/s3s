@@ -3884,6 +3884,71 @@ fn debug_struct_get_object_torrent_output() {
     );
 }
 
+pub(super) fn sample_get_part_input() -> s3s::dto::GetPartInput {
+    s3s::dto::GetPartInput {
+        bucket: String::from("bucket-a<&>\"中"),
+        checksum_mode: Some(s3s::dto::ChecksumMode::from_static("ENABLED")),
+        expected_bucket_owner: Some(String::from("expected_bucket_owner-a<&>\"中")),
+        key: String::from("key-a<&>\"中"),
+        part_number: 0,
+        range: Some(s3s::dto::Range::Int { first: 0, last: Some(4) }),
+        request_payer: Some(s3s::dto::RequestPayer::from_static("requester")),
+        upload_id: String::from("upload_id-a<&>\"中"),
+    }
+}
+
+#[test]
+fn debug_struct_get_part_input() {
+    let value = sample_get_part_input();
+    assert_eq!(
+        format!("{value:?}"),
+        format!(
+            "GetPartInput {{ bucket: \"bucket-a<&>\\\"中\", checksum_mode: ChecksumMode(\"ENABLED\"), expected_bucket_owner: \"expected_bucket_owner-a<&>\\\"中\", key: \"key-a<&>\\\"中\", part_number: 0, range: {0}, request_payer: RequestPayer(\"requester\"), upload_id: \"upload_id-a<&>\\\"中\", .. }}",
+            format!("{:?}", s3s::dto::Range::Int { first: 0, last: Some(4) })
+        )
+    );
+}
+
+pub(super) fn sample_get_part_output() -> s3s::dto::GetPartOutput {
+    s3s::dto::GetPartOutput {
+        accept_ranges: Some(String::from("accept_ranges-a<&>\"中")),
+        body: Some(s3s::dto::StreamingBlob::from_bytes(s3s::dto::Body::from_static(b"blob"))),
+        bucket_key_enabled: Some(true),
+        checksum_crc32: Some(String::from("checksum_crc32-a<&>\"中")),
+        checksum_crc32c: Some(String::from("checksum_crc32c-a<&>\"中")),
+        checksum_crc64nvme: Some(String::from("checksum_crc64nvme-a<&>\"中")),
+        checksum_md5: Some(String::from("checksum_md5-a<&>\"中")),
+        checksum_sha1: Some(String::from("checksum_sha1-a<&>\"中")),
+        checksum_sha256: Some(String::from("checksum_sha256-a<&>\"中")),
+        checksum_sha512: Some(String::from("checksum_sha512-a<&>\"中")),
+        checksum_xxhash128: Some(String::from("checksum_xxhash128-a<&>\"中")),
+        checksum_xxhash3: Some(String::from("checksum_xxhash3-a<&>\"中")),
+        checksum_xxhash64: Some(String::from("checksum_xxhash64-a<&>\"中")),
+        content_length: Some(-1),
+        content_range: Some(String::from("content_range-a<&>\"中")),
+        e_tag: Some(s3s::dto::ETag::Strong(String::from("etag"))),
+        multipart_upload_status: Some(s3s::dto::MultipartUploadStatus::from_static("IN_PROGRESS")),
+        request_charged: Some(s3s::dto::RequestCharged::from_static("requester")),
+        ssekms_key_id: Some(String::from("ssekms_key_id-a<&>\"中")),
+        server_side_encryption: Some(s3s::dto::ServerSideEncryption::from_static("aws:fsx")),
+        storage_class: Some(s3s::dto::StorageClass::from_static("GLACIER")),
+        version_id: Some(String::from("version_id-a<&>\"中")),
+    }
+}
+
+#[test]
+fn debug_struct_get_part_output() {
+    let value = sample_get_part_output();
+    assert_eq!(
+        format!("{value:?}"),
+        format!(
+            "GetPartOutput {{ accept_ranges: \"accept_ranges-a<&>\\\"中\", body: {0}, bucket_key_enabled: true, checksum_crc32: \"checksum_crc32-a<&>\\\"中\", checksum_crc32c: \"checksum_crc32c-a<&>\\\"中\", checksum_crc64nvme: \"checksum_crc64nvme-a<&>\\\"中\", checksum_md5: \"checksum_md5-a<&>\\\"中\", checksum_sha1: \"checksum_sha1-a<&>\\\"中\", checksum_sha256: \"checksum_sha256-a<&>\\\"中\", checksum_sha512: \"checksum_sha512-a<&>\\\"中\", checksum_xxhash128: \"checksum_xxhash128-a<&>\\\"中\", checksum_xxhash3: \"checksum_xxhash3-a<&>\\\"中\", checksum_xxhash64: \"checksum_xxhash64-a<&>\\\"中\", content_length: -1, content_range: \"content_range-a<&>\\\"中\", e_tag: {1}, multipart_upload_status: MultipartUploadStatus(\"IN_PROGRESS\"), request_charged: RequestCharged(\"requester\"), ssekms_key_id: \"ssekms_key_id-a<&>\\\"中\", server_side_encryption: ServerSideEncryption(\"aws:fsx\"), storage_class: StorageClass(\"GLACIER\"), version_id: \"version_id-a<&>\\\"中\", .. }}",
+            format!("{:?}", s3s::dto::StreamingBlob::from_bytes(s3s::dto::Body::from_static(b"blob"))),
+            format!("{:?}", s3s::dto::ETag::Strong(String::from("etag")))
+        )
+    );
+}
+
 pub(super) fn sample_get_public_access_block_input() -> s3s::dto::GetPublicAccessBlockInput {
     s3s::dto::GetPublicAccessBlockInput {
         bucket: String::from("bucket-a<&>\"中"),
@@ -5864,6 +5929,16 @@ pub(super) fn sample_no_such_key() -> s3s::dto::NoSuchKey {
 fn debug_struct_no_such_key() {
     let value = sample_no_such_key();
     assert_eq!(format!("{value:?}"), "NoSuchKey { .. }");
+}
+
+pub(super) fn sample_no_such_part() -> s3s::dto::NoSuchPart {
+    s3s::dto::NoSuchPart {}
+}
+
+#[test]
+fn debug_struct_no_such_part() {
+    let value = sample_no_such_part();
+    assert_eq!(format!("{value:?}"), "NoSuchPart { .. }");
 }
 
 pub(super) fn sample_no_such_upload() -> s3s::dto::NoSuchUpload {
