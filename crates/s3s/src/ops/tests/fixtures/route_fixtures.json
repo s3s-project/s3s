@@ -3887,5 +3887,85 @@
     "GetObjectAttributes"
    ]
   ]
+ },
+ {
+  "expect": "GetPart",
+  "headers": {},
+  "method": "GET",
+  "nfb": false,
+  "note": "if:qs.has(\"part\")",
+  "path": "Object",
+  "qs": [
+   [
+    "part",
+    ""
+   ],
+   [
+    "partNumber",
+    "1"
+   ],
+   [
+    "uploadId",
+    "u"
+   ]
+  ]
+ },
+ {
+  "expect": "GetPart",
+  "headers": {},
+  "method": "GET",
+  "nfb": false,
+  "note": "noise:qs.has(\"part\")",
+  "path": "Object",
+  "qs": [
+   [
+    "part",
+    ""
+   ],
+   [
+    "partNumber",
+    "1"
+   ],
+   [
+    "uploadId",
+    "u"
+   ],
+   [
+    "prefix",
+    "zz"
+   ]
+  ]
+ },
+ {
+  "expect": "ListParts",
+  "headers": {},
+  "method": "GET",
+  "nfb": false,
+  "note": "neg-hit:qs.has(\"part\") (ListParts with partNumber but no part flag)",
+  "path": "Object",
+  "qs": [
+   [
+    "partNumber",
+    "1"
+   ],
+   [
+    "uploadId",
+    "u"
+   ]
+  ]
+ },
+ {
+  "expect": "GetObject",
+  "headers": {},
+  "method": "GET",
+  "nfb": false,
+  "note": "neg-hit:qs.has(\"part\") (GetObject by part number)",
+  "path": "Object",
+  "qs": [
+   [
+    "partNumber",
+    "1"
+   ]
+  ]
  }
 ]

@@ -127,10 +127,11 @@ fn resolve_get_bucket(_req: &http::Request, qs: Option<&http::OrderedQs>) -> S3R
 
 #[allow(clippy::indexing_slicing)]
 fn resolve_get_object(_req: &http::Request, qs: Option<&http::OrderedQs>) -> S3Result<&'static dyn crate::ops::Operation> {
-    const A_KEY_ANNOTATIONNAME: u16 = 1 << 9;
-    const KEEP_XOR: u16 = 0x81; // v0 & A_KEY_ANNOTATIONNAME != 0
-    const KEEP_BASE: u16 = 0x1FE;
-    static GROUP_OPS: [&'static dyn crate::ops::Operation; 9] = [
+    const A_KEY_ANNOTATIONNAME: u16 = 1 << 10;
+    const KEEP_XOR: u16 = 0x102; // v0 & A_KEY_ANNOTATIONNAME != 0
+    const KEEP_BASE: u16 = 0x3FD;
+    static GROUP_OPS: [&'static dyn crate::ops::Operation; 10] = [
+        &GetPart,
         &GetObjectAnnotation,
         &GetObjectAttributes,
         &GetObjectAcl,
@@ -145,15 +146,16 @@ fn resolve_get_object(_req: &http::Request, qs: Option<&http::OrderedQs>) -> S3R
     if let Some(qs) = qs {
         for (k, _v) in qs.as_ref() {
             match k.as_str() {
-                "acl" => v_key |= 1 << 2,
-                "annotation" => v_key |= 1 | 1 << 7,
+                "acl" => v_key |= 1 << 3,
+                "annotation" => v_key |= 1 << 1 | 1 << 8,
                 "annotationName" => v_key |= A_KEY_ANNOTATIONNAME,
-                "attributes" => v_key |= 1 << 1,
-                "legal-hold" => v_key |= 1 << 3,
-                "retention" => v_key |= 1 << 4,
-                "tagging" => v_key |= 1 << 5,
-                "torrent" => v_key |= 1 << 6,
-                "uploadId" => v_key |= 1 << 8,
+                "attributes" => v_key |= 1 << 2,
+                "legal-hold" => v_key |= 1 << 4,
+                "part" => v_key |= 1,
+                "retention" => v_key |= 1 << 5,
+                "tagging" => v_key |= 1 << 6,
+                "torrent" => v_key |= 1 << 7,
+                "uploadId" => v_key |= 1 << 9,
                 _ => {}
             }
         }

@@ -63,6 +63,7 @@
 // GetObjectRetention
 // GetObjectTagging
 // GetObjectTorrent
+// GetPart
 // GetPublicAccessBlock
 // HeadBucket
 // HeadObject
@@ -190,6 +191,7 @@ mod get_object_lock_configuration;
 mod get_object_retention;
 mod get_object_tagging;
 mod get_object_torrent;
+mod get_part;
 mod get_public_access_block;
 mod head_bucket;
 mod head_object;
@@ -308,6 +310,7 @@ pub use self::get_object_lock_configuration::GetObjectLockConfiguration;
 pub use self::get_object_retention::GetObjectRetention;
 pub use self::get_object_tagging::GetObjectTagging;
 pub use self::get_object_torrent::GetObjectTorrent;
+pub use self::get_part::GetPart;
 pub use self::get_public_access_block::GetPublicAccessBlock;
 pub use self::head_bucket::HeadBucket;
 pub use self::head_object::HeadObject;

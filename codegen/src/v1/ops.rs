@@ -763,8 +763,10 @@ fn codegen_op_http_de_fn(op: &Operation, rust_types: &RustTypes) {
                 }
 
                 let has_range = ty.fields.iter().any(|field| field.name == "range");
-                let has_part_number = ty.fields.iter().any(|field| field.name == "part_number");
-                if has_range && has_part_number {
+                // Only an optional `partNumber` selects a part of the object (GetObject, HeadObject).
+                // GetPart requires it, and a Range there addresses bytes within that part.
+                let has_optional_part_number = ty.fields.iter().any(|field| field.name == "part_number" && field.option_type);
+                if has_range && has_optional_part_number {
                     // AWS answers 400 InvalidRequest when both are present.
                     g!("if range.is_some() && part_number.is_some() {{");
                     g!(

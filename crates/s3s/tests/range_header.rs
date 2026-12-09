@@ -10,7 +10,9 @@
 //! is answered with `416`. Details are settled in the fix plan of the
 //! investigation: case-insensitive units and empty list elements follow the
 //! RFC, duplicate field lines follow S3 (the first line wins), and
-//! `partNumber` combined with `Range` is rejected like S3 does.
+//! `partNumber` combined with `Range` is rejected like S3 does, except on
+//! `GetPart`, where `partNumber` is required and `Range` addresses bytes
+//! within that part.
 
 #![allow(clippy::too_many_lines)]
 
@@ -22,7 +24,8 @@ use http::{HeaderMap, HeaderValue, Method, Request, StatusCode};
 use http_body_util::BodyExt;
 use s3s::config::{S3Config, StaticConfigProvider};
 use s3s::dto::{
-    GetObjectInput, GetObjectOutput, HeadObjectInput, HeadObjectOutput, PutObjectInput, PutObjectOutput, Range, StreamingBlob,
+    GetObjectInput, GetObjectOutput, GetPartInput, GetPartOutput, HeadObjectInput, HeadObjectOutput, PutObjectInput,
+    PutObjectOutput, Range, StreamingBlob,
 };
 use s3s::service::{S3Service, S3ServiceBuilder};
 use s3s::{Body, S3, S3Error, S3Request, S3Response, S3Result};
@@ -30,10 +33,14 @@ use s3s::{Body, S3, S3Error, S3Request, S3Response, S3Result};
 const FULL_LENGTH: u64 = 10;
 const FULL_BODY: &[u8] = b"0123456789";
 
+/// `(part_number, upload_id, range)` as received by `get_part`.
+type SeenPart = (i32, String, Option<Range>);
+
 #[derive(Clone)]
 struct TestS3 {
     seen: Arc<Mutex<Vec<Option<Range>>>>,
     put_ranges: Arc<Mutex<Vec<String>>>,
+    parts: Arc<Mutex<Vec<SeenPart>>>,
 }
 
 impl TestS3 {
@@ -41,11 +48,16 @@ impl TestS3 {
         Self {
             seen: Arc::new(Mutex::new(Vec::new())),
             put_ranges: Arc::new(Mutex::new(Vec::new())),
+            parts: Arc::new(Mutex::new(Vec::new())),
         }
     }
 
     fn seen(&self) -> Vec<Option<Range>> {
         self.seen.lock().expect("test mutex").clone()
+    }
+
+    fn parts(&self) -> Vec<SeenPart> {
+        self.parts.lock().expect("test mutex").clone()
     }
 }
 
@@ -95,6 +107,20 @@ impl S3 for TestS3 {
             .map_or_else(|| "<absent>".to_owned(), |value| format!("{value:?}"));
         self.put_ranges.lock().expect("test mutex").push(header);
         Ok(S3Response::new(PutObjectOutput::default()))
+    }
+
+    async fn get_part(&self, req: S3Request<GetPartInput>) -> S3Result<S3Response<GetPartOutput>> {
+        let GetPartInput {
+            part_number,
+            upload_id,
+            range,
+            ..
+        } = req.input;
+        self.parts.lock().expect("test mutex").push((part_number, upload_id, range));
+        Ok(S3Response::new(GetPartOutput {
+            body: Some(StreamingBlob::from_bytes(Bytes::from_static(FULL_BODY))),
+            ..Default::default()
+        }))
     }
 }
 
@@ -400,6 +426,36 @@ async fn part_number_alone_is_passed_to_the_implementation() {
 
     assert_eq!(status, StatusCode::OK);
     assert_eq!(s3.seen(), vec![None]);
+}
+
+#[tokio::test]
+async fn get_part_accepts_range_within_the_part() {
+    let s3 = TestS3::new();
+    let service = service(s3.clone());
+
+    let req = get("/bucket/key?part&partNumber=2&uploadId=upload-1")
+        .header("range", "bytes=0-3")
+        .body(Body::empty())
+        .expect("valid request");
+    let (status, _headers, body) = send(&service, req).await;
+
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(s3.parts(), vec![(2, "upload-1".to_owned(), Some(Range::Int { first: 0, last: Some(3) }))]);
+    assert_eq!(s3.seen(), Vec::<Option<Range>>::new(), "GetObject must not be called");
+}
+
+#[tokio::test]
+async fn get_part_without_range_reads_the_whole_part() {
+    let s3 = TestS3::new();
+    let service = service(s3.clone());
+
+    let req = get("/bucket/key?part&partNumber=1&uploadId=upload-1")
+        .body(Body::empty())
+        .expect("valid request");
+    let (status, _headers, body) = send(&service, req).await;
+
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(s3.parts(), vec![(1, "upload-1".to_owned(), None)]);
 }
 
 #[tokio::test]

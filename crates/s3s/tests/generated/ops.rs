@@ -481,6 +481,11 @@ impl S3 for RecordingS3 {
         Err(s3s::s3_error!(NotImplemented))
     }
 
+    async fn get_part(&self, _req: S3Request<GetPartInput>) -> S3Result<S3Response<GetPartOutput>> {
+        self.record("GetPart");
+        Err(s3s::s3_error!(NotImplemented))
+    }
+
     async fn get_public_access_block(
         &self,
         _req: S3Request<GetPublicAccessBlockInput>,
@@ -1241,6 +1246,10 @@ impl S3 for SucceedingS3 {
         Ok(S3Response::new(GetObjectTorrentOutput::default()))
     }
 
+    async fn get_part(&self, _req: S3Request<GetPartInput>) -> S3Result<S3Response<GetPartOutput>> {
+        Ok(S3Response::new(GetPartOutput::default()))
+    }
+
     async fn get_public_access_block(
         &self,
         _req: S3Request<GetPublicAccessBlockInput>,
@@ -1631,6 +1640,7 @@ OpRequest { name: "GetObjectLockConfiguration", method: "GET", uri: "/bucket?obj
 OpRequest { name: "GetObjectRetention", method: "GET", uri: "/bucket/key?retention", status: 200, literal_path: false, headers: &[("x-amz-expected-bucket-owner", "sample"), ("x-amz-request-payer", "requester")], body: b"" },
 OpRequest { name: "GetObjectTagging", method: "GET", uri: "/bucket/key?tagging", status: 200, literal_path: false, headers: &[("x-amz-expected-bucket-owner", "sample"), ("x-amz-request-payer", "requester")], body: b"" },
 OpRequest { name: "GetObjectTorrent", method: "GET", uri: "/bucket/key?torrent", status: 200, literal_path: false, headers: &[("x-amz-expected-bucket-owner", "sample"), ("x-amz-request-payer", "requester")], body: b"" },
+OpRequest { name: "GetPart", method: "GET", uri: "/bucket/key?part&partNumber=1&uploadId=sample", status: 200, literal_path: false, headers: &[("x-amz-checksum-mode", "ENABLED"), ("x-amz-expected-bucket-owner", "sample"), ("Range", "bytes=0-1"), ("x-amz-request-payer", "requester")], body: b"" },
 OpRequest { name: "GetPublicAccessBlock", method: "GET", uri: "/bucket?publicAccessBlock", status: 200, literal_path: false, headers: &[("x-amz-expected-bucket-owner", "sample")], body: b"" },
 OpRequest { name: "HeadBucket", method: "HEAD", uri: "/bucket", status: 200, literal_path: false, headers: &[("x-amz-expected-bucket-owner", "sample")], body: b"" },
 OpRequest { name: "HeadObject", method: "HEAD", uri: "/bucket/key", status: 200, literal_path: false, headers: &[("x-amz-checksum-mode", "ENABLED"), ("x-amz-expected-bucket-owner", "sample"), ("If-Match", "sample"), ("If-Modified-Since", "Fri, 02 Jan 2026 03:04:05 GMT"), ("If-None-Match", "sample"), ("If-Unmodified-Since", "Fri, 02 Jan 2026 03:04:05 GMT"), ("Range", "bytes=0-1"), ("x-amz-request-payer", "requester"), ("x-amz-server-side-encryption-customer-algorithm", "sample"), ("x-amz-server-side-encryption-customer-key", "sample"), ("x-amz-server-side-encryption-customer-key-MD5", "sample")], body: b"" },
@@ -2796,6 +2806,49 @@ fn output_get_object_torrent(owned: bool) -> dto::GetObjectTorrentOutput {
     }
 }
 
+fn output_get_part(owned: bool) -> dto::GetPartOutput {
+    dto::GetPartOutput {
+        accept_ranges: Some(String::from("s3s-header")),
+        body: Some(s3s::dto::StreamingBlob::from_bytes(s3s::dto::Body::from_static(b"blob"))),
+        bucket_key_enabled: Some(true),
+        checksum_crc32: Some(String::from("s3s-header")),
+        checksum_crc32c: Some(String::from("s3s-header")),
+        checksum_crc64nvme: Some(String::from("s3s-header")),
+        checksum_md5: Some(String::from("s3s-header")),
+        checksum_sha1: Some(String::from("s3s-header")),
+        checksum_sha256: Some(String::from("s3s-header")),
+        checksum_sha512: Some(String::from("s3s-header")),
+        checksum_xxhash128: Some(String::from("s3s-header")),
+        checksum_xxhash3: Some(String::from("s3s-header")),
+        checksum_xxhash64: Some(String::from("s3s-header")),
+        content_length: Some(1),
+        content_range: Some(String::from("s3s-header")),
+        e_tag: Some(s3s::dto::ETag::Strong(String::from("etag"))),
+        multipart_upload_status: Some(if owned {
+            dto::MultipartUploadStatus::from(String::from("COMPLETED"))
+        } else {
+            dto::MultipartUploadStatus::from_static("COMPLETED")
+        }),
+        request_charged: Some(if owned {
+            dto::RequestCharged::from(String::from("requester"))
+        } else {
+            dto::RequestCharged::from_static("requester")
+        }),
+        ssekms_key_id: Some(String::from("s3s-header")),
+        server_side_encryption: Some(if owned {
+            dto::ServerSideEncryption::from(String::from("AES256"))
+        } else {
+            dto::ServerSideEncryption::from_static("AES256")
+        }),
+        storage_class: Some(if owned {
+            dto::StorageClass::from(String::from("AWS_BACKUP_LOW_COST_WARM"))
+        } else {
+            dto::StorageClass::from_static("AWS_BACKUP_LOW_COST_WARM")
+        }),
+        version_id: Some(String::from("s3s-header")),
+    }
+}
+
 fn output_get_public_access_block(_owned: bool) -> dto::GetPublicAccessBlockOutput {
     dto::GetPublicAccessBlockOutput {
         public_access_block_configuration: Some(s3s::dto::PublicAccessBlockConfiguration {
@@ -3801,6 +3854,10 @@ impl S3 for SampleS3 {
         Ok(S3Response::new(output_get_object_torrent(self.owned)))
     }
 
+    async fn get_part(&self, _req: S3Request<GetPartInput>) -> S3Result<S3Response<GetPartOutput>> {
+        Ok(S3Response::new(output_get_part(self.owned)))
+    }
+
     async fn get_public_access_block(
         &self,
         _req: S3Request<GetPublicAccessBlockInput>,
@@ -4426,6 +4483,11 @@ const OUTPUT_CASES: &[OutputCase] = &[
     OutputCase {
         name: "GetObjectTorrent",
         header: Some("x-amz-request-charged"),
+        status: 200,
+    },
+    OutputCase {
+        name: "GetPart",
+        header: Some("accept-ranges"),
         status: 200,
     },
     OutputCase {

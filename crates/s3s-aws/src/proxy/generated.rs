@@ -1540,6 +1540,31 @@ impl S3 for Proxy {
     }
 
     #[tracing::instrument(skip(self, req))]
+    async fn get_part(&self, req: S3Request<s3s::dto::GetPartInput>) -> S3Result<S3Response<s3s::dto::GetPartOutput>> {
+        let input = req.input;
+        debug!(?input);
+        let mut b = self.client.get_part();
+        b = b.set_bucket(Some(try_into_aws(input.bucket)?));
+        b = b.set_checksum_mode(try_into_aws(input.checksum_mode)?);
+        b = b.set_expected_bucket_owner(try_into_aws(input.expected_bucket_owner)?);
+        b = b.set_key(Some(try_into_aws(input.key)?));
+        b = b.set_part_number(Some(try_into_aws(input.part_number)?));
+        b = b.set_range(try_into_aws(input.range)?);
+        b = b.set_request_payer(try_into_aws(input.request_payer)?);
+        b = b.set_upload_id(Some(try_into_aws(input.upload_id)?));
+        let result = b.send().await;
+        match result {
+            Ok(output) => {
+                let headers = super::meta::build_headers(&output)?;
+                let output = try_from_aws(output)?;
+                debug!(?output);
+                Ok(S3Response::with_headers(output, headers))
+            }
+            Err(e) => Err(wrap_sdk_error!(e)),
+        }
+    }
+
+    #[tracing::instrument(skip(self, req))]
     async fn get_public_access_block(
         &self,
         req: S3Request<s3s::dto::GetPublicAccessBlockInput>,

@@ -708,6 +708,12 @@ impl From<MetricsStatus> for Cow<'static, str> {
     }
 }
 
+impl From<MultipartUploadStatus> for Cow<'static, str> {
+    fn from(s: MultipartUploadStatus) -> Self {
+        s.0
+    }
+}
+
 impl From<ObjectAttributes> for Cow<'static, str> {
     fn from(s: ObjectAttributes) -> Self {
         s.0
@@ -15528,6 +15534,303 @@ impl DtoExt for GetObjectTorrentOutput {
 }
 
 #[derive(Clone, Default, PartialEq)]
+pub struct GetPartInput {
+    /// <p>The name of the bucket containing the part to retrieve.</p>
+    pub bucket: BucketName,
+    /// <p>To retrieve the checksum, this mode must be enabled.</p>
+    pub checksum_mode: Option<ChecksumMode>,
+    /// <p>The account ID of the expected bucket owner. If the account ID that you provide does not match the actual owner of the bucket, the request fails with the HTTP status code <code>403 Forbidden</code> (access denied).</p>
+    pub expected_bucket_owner: Option<AccountId>,
+    /// <p>Object key for which the multipart upload was initiated.</p>
+    pub key: ObjectKey,
+    /// <p>Part number of the part to retrieve. This is a positive integer between 1 and 10,000.</p>
+    pub part_number: PartNumber,
+    /// <p>Downloads the specified byte range of a part. For more information about the HTTP Range header,
+    /// see <a href="https://www.rfc-editor.org/rfc/rfc9110.html#name-range">https://www.rfc-editor.org/rfc/rfc9110.html#name-range</a>.</p>
+    /// <note>
+    /// <p>Amazon S3 doesn't support retrieving multiple ranges of data per <code>GetPart</code> request.</p>
+    /// </note>
+    pub range: Option<Range>,
+    pub request_payer: Option<RequestPayer>,
+    /// <p>Upload ID identifying the multipart upload to retrieve the specified part from.</p>
+    pub upload_id: MultipartUploadId,
+}
+
+impl fmt::Debug for GetPartInput {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let mut d = f.debug_struct("GetPartInput");
+        d.field("bucket", &self.bucket);
+        if let Some(ref val) = self.checksum_mode {
+            d.field("checksum_mode", val);
+        }
+        if let Some(ref val) = self.expected_bucket_owner {
+            d.field("expected_bucket_owner", val);
+        }
+        d.field("key", &self.key);
+        d.field("part_number", &self.part_number);
+        if let Some(ref val) = self.range {
+            d.field("range", val);
+        }
+        if let Some(ref val) = self.request_payer {
+            d.field("request_payer", val);
+        }
+        d.field("upload_id", &self.upload_id);
+        d.finish_non_exhaustive()
+    }
+}
+
+impl GetPartInput {
+    #[must_use]
+    pub fn builder() -> builders::GetPartInputBuilder {
+        default()
+    }
+}
+impl DtoExt for GetPartInput {
+    fn ignore_empty_strings(&mut self) {
+        if let Some(ref val) = self.checksum_mode
+            && val.as_str() == ""
+        {
+            self.checksum_mode = None;
+        }
+        if self.expected_bucket_owner.as_deref() == Some("") {
+            self.expected_bucket_owner = None;
+        }
+        if let Some(ref val) = self.request_payer
+            && val.as_str() == ""
+        {
+            self.request_payer = None;
+        }
+    }
+}
+
+#[derive(Default)]
+pub struct GetPartOutput {
+    /// <p>Indicates that a range of bytes was specified in the request.</p>
+    pub accept_ranges: Option<AcceptRanges>,
+    /// <p>Part data.</p>
+    pub body: Option<StreamingBlob>,
+    /// <p>Indicates whether the multipart upload uses an S3 Bucket Key for server-side encryption with
+    /// Key Management Service (KMS) keys (SSE-KMS).</p>
+    pub bucket_key_enabled: Option<BucketKeyEnabled>,
+    /// <p>The Base64 encoded, 32-bit <code>CRC32</code> checksum of the part. This checksum is only present
+    /// if the checksum was uploaded with the object. For more information, see <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/checking-object-integrity.html">Checking object integrity</a>
+    /// in the <i>Amazon S3 User Guide</i>.</p>
+    pub checksum_crc32: Option<ChecksumCRC32>,
+    /// <p>The Base64 encoded, 32-bit <code>CRC32C</code> checksum of the part. This checksum is only present
+    /// if the checksum was uploaded with the object. For more information, see <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/checking-object-integrity.html">Checking object integrity</a>
+    /// in the <i>Amazon S3 User Guide</i>.</p>
+    pub checksum_crc32c: Option<ChecksumCRC32C>,
+    /// <p>The Base64 encoded, 64-bit <code>CRC64NVME</code> checksum of the part. For more information, see
+    /// <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/checking-object-integrity.html">Checking
+    /// object integrity in the Amazon S3 User Guide</a>.</p>
+    pub checksum_crc64nvme: Option<ChecksumCRC64NVME>,
+    /// <p>The Base64 encoded, 128-bit <code>MD5</code> digest of the part. For more information, see
+    /// <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/checking-object-integrity.html">Checking
+    /// object integrity in the Amazon S3 User Guide</a>.</p>
+    pub checksum_md5: Option<ChecksumMD5>,
+    /// <p>The Base64 encoded, 160-bit <code>SHA1</code> digest of the part. This checksum is only present
+    /// if the checksum was uploaded with the object. For more information, see <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/checking-object-integrity.html">Checking object integrity</a>
+    /// in the <i>Amazon S3 User Guide</i>.</p>
+    pub checksum_sha1: Option<ChecksumSHA1>,
+    /// <p>The Base64 encoded, 256-bit <code>SHA256</code> digest of the part. This checksum is only present
+    /// if the checksum was uploaded with the object. For more information, see <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/checking-object-integrity.html">Checking object integrity</a>
+    /// in the <i>Amazon S3 User Guide</i>.</p>
+    pub checksum_sha256: Option<ChecksumSHA256>,
+    /// <p>The Base64 encoded, 512-bit <code>SHA512</code> digest of the part. For more information, see
+    /// <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/checking-object-integrity.html">Checking
+    /// object integrity in the Amazon S3 User Guide</a>.</p>
+    pub checksum_sha512: Option<ChecksumSHA512>,
+    /// <p>The Base64 encoded, 128-bit <code>XXHASH128</code> checksum of the part. For more information, see
+    /// <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/checking-object-integrity.html">Checking
+    /// object integrity in the Amazon S3 User Guide</a>.</p>
+    pub checksum_xxhash128: Option<ChecksumXXHASH128>,
+    /// <p>The Base64 encoded, 64-bit <code>XXHASH3</code> checksum of the part. For more information, see
+    /// <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/checking-object-integrity.html">Checking
+    /// object integrity in the Amazon S3 User Guide</a>.</p>
+    pub checksum_xxhash3: Option<ChecksumXXHASH3>,
+    /// <p>The Base64 encoded, 64-bit <code>XXHASH64</code> checksum of the part. For more information, see
+    /// <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/checking-object-integrity.html">Checking
+    /// object integrity in the Amazon S3 User Guide</a>.</p>
+    pub checksum_xxhash64: Option<ChecksumXXHASH64>,
+    /// <p>The size of the retrieved part in bytes.</p>
+    pub content_length: Option<ContentLength>,
+    /// <p>The portion of the part that was returned in the response.</p>
+    pub content_range: Option<ContentRange>,
+    /// <p>The entity tag of the part.</p>
+    pub e_tag: Option<ETag>,
+    /// <p>The status of the multipart upload. Possible values are:</p>
+    /// <ul>
+    /// <li>
+    /// <p>
+    /// <code>IN_PROGRESS</code> - <code>CompleteMultipartUpload</code> has not been called.
+    /// The part data exists, and can be overwritten by a subsequent <code>UploadPart</code> call
+    /// with the same part number.</p>
+    /// </li>
+    /// <li>
+    /// <p>
+    /// <code>COMPLETED</code> - <code>CompleteMultipartUpload</code> has been called. The
+    /// part data is immutable, and the full object exists.</p>
+    /// </li>
+    /// </ul>
+    pub multipart_upload_status: Option<MultipartUploadStatus>,
+    pub request_charged: Option<RequestCharged>,
+    /// <p>If present, indicates the ID of the KMS key that was used for object encryption.</p>
+    pub ssekms_key_id: Option<SSEKMSKeyId>,
+    /// <p>The server-side encryption algorithm used when storing this multipart upload in Amazon S3.</p>
+    pub server_side_encryption: Option<ServerSideEncryption>,
+    /// <p>Provides storage class information about where this part is stored.</p>
+    /// <p>For in-progress multipart uploads, this header can return any of the valid values listed for
+    /// this header.</p>
+    /// <note>
+    /// <p>For completed multipart uploads, <code>GetPart</code> doesn't support the
+    /// <code>GLACIER</code>, <code>DEEP_ARCHIVE</code>, or <code>INTELLIGENT_TIERING</code> storage
+    /// classes.</p>
+    /// </note>
+    pub storage_class: Option<StorageClass>,
+    /// <p>Version ID of the object.</p>
+    pub version_id: Option<ObjectVersionId>,
+}
+
+impl fmt::Debug for GetPartOutput {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let mut d = f.debug_struct("GetPartOutput");
+        if let Some(ref val) = self.accept_ranges {
+            d.field("accept_ranges", val);
+        }
+        if let Some(ref val) = self.body {
+            d.field("body", val);
+        }
+        if let Some(ref val) = self.bucket_key_enabled {
+            d.field("bucket_key_enabled", val);
+        }
+        if let Some(ref val) = self.checksum_crc32 {
+            d.field("checksum_crc32", val);
+        }
+        if let Some(ref val) = self.checksum_crc32c {
+            d.field("checksum_crc32c", val);
+        }
+        if let Some(ref val) = self.checksum_crc64nvme {
+            d.field("checksum_crc64nvme", val);
+        }
+        if let Some(ref val) = self.checksum_md5 {
+            d.field("checksum_md5", val);
+        }
+        if let Some(ref val) = self.checksum_sha1 {
+            d.field("checksum_sha1", val);
+        }
+        if let Some(ref val) = self.checksum_sha256 {
+            d.field("checksum_sha256", val);
+        }
+        if let Some(ref val) = self.checksum_sha512 {
+            d.field("checksum_sha512", val);
+        }
+        if let Some(ref val) = self.checksum_xxhash128 {
+            d.field("checksum_xxhash128", val);
+        }
+        if let Some(ref val) = self.checksum_xxhash3 {
+            d.field("checksum_xxhash3", val);
+        }
+        if let Some(ref val) = self.checksum_xxhash64 {
+            d.field("checksum_xxhash64", val);
+        }
+        if let Some(ref val) = self.content_length {
+            d.field("content_length", val);
+        }
+        if let Some(ref val) = self.content_range {
+            d.field("content_range", val);
+        }
+        if let Some(ref val) = self.e_tag {
+            d.field("e_tag", val);
+        }
+        if let Some(ref val) = self.multipart_upload_status {
+            d.field("multipart_upload_status", val);
+        }
+        if let Some(ref val) = self.request_charged {
+            d.field("request_charged", val);
+        }
+        if let Some(ref val) = self.ssekms_key_id {
+            d.field("ssekms_key_id", val);
+        }
+        if let Some(ref val) = self.server_side_encryption {
+            d.field("server_side_encryption", val);
+        }
+        if let Some(ref val) = self.storage_class {
+            d.field("storage_class", val);
+        }
+        if let Some(ref val) = self.version_id {
+            d.field("version_id", val);
+        }
+        d.finish_non_exhaustive()
+    }
+}
+impl DtoExt for GetPartOutput {
+    fn ignore_empty_strings(&mut self) {
+        if self.accept_ranges.as_deref() == Some("") {
+            self.accept_ranges = None;
+        }
+        if self.checksum_crc32.as_deref() == Some("") {
+            self.checksum_crc32 = None;
+        }
+        if self.checksum_crc32c.as_deref() == Some("") {
+            self.checksum_crc32c = None;
+        }
+        if self.checksum_crc64nvme.as_deref() == Some("") {
+            self.checksum_crc64nvme = None;
+        }
+        if self.checksum_md5.as_deref() == Some("") {
+            self.checksum_md5 = None;
+        }
+        if self.checksum_sha1.as_deref() == Some("") {
+            self.checksum_sha1 = None;
+        }
+        if self.checksum_sha256.as_deref() == Some("") {
+            self.checksum_sha256 = None;
+        }
+        if self.checksum_sha512.as_deref() == Some("") {
+            self.checksum_sha512 = None;
+        }
+        if self.checksum_xxhash128.as_deref() == Some("") {
+            self.checksum_xxhash128 = None;
+        }
+        if self.checksum_xxhash3.as_deref() == Some("") {
+            self.checksum_xxhash3 = None;
+        }
+        if self.checksum_xxhash64.as_deref() == Some("") {
+            self.checksum_xxhash64 = None;
+        }
+        if self.content_range.as_deref() == Some("") {
+            self.content_range = None;
+        }
+        if let Some(ref val) = self.multipart_upload_status
+            && val.as_str() == ""
+        {
+            self.multipart_upload_status = None;
+        }
+        if let Some(ref val) = self.request_charged
+            && val.as_str() == ""
+        {
+            self.request_charged = None;
+        }
+        if self.ssekms_key_id.as_deref() == Some("") {
+            self.ssekms_key_id = None;
+        }
+        if let Some(ref val) = self.server_side_encryption
+            && val.as_str() == ""
+        {
+            self.server_side_encryption = None;
+        }
+        if let Some(ref val) = self.storage_class
+            && val.as_str() == ""
+        {
+            self.storage_class = None;
+        }
+        if self.version_id.as_deref() == Some("") {
+            self.version_id = None;
+        }
+    }
+}
+
+#[derive(Clone, Default, PartialEq)]
 pub struct GetPublicAccessBlockInput {
     /// <p>The name of the Amazon S3 bucket whose <code>PublicAccessBlock</code> configuration you want to retrieve.
     /// </p>
@@ -21529,6 +21832,38 @@ pub type MultipartUploadId = String;
 
 pub type MultipartUploadList = List<MultipartUpload>;
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MultipartUploadStatus(Cow<'static, str>);
+
+impl MultipartUploadStatus {
+    pub const COMPLETED: &'static str = "COMPLETED";
+
+    pub const IN_PROGRESS: &'static str = "IN_PROGRESS";
+
+    #[must_use]
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+
+    #[must_use]
+    pub fn from_static(s: &'static str) -> Self {
+        Self(Cow::from(s))
+    }
+}
+
+impl From<String> for MultipartUploadStatus {
+    fn from(s: String) -> Self {
+        Self(Cow::from(s))
+    }
+}
+
+impl FromStr for MultipartUploadStatus {
+    type Err = Infallible;
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        Ok(Self::from(s.to_owned()))
+    }
+}
+
 pub type NextKeyMarker = String;
 
 pub type NextMarker = String;
@@ -21570,6 +21905,18 @@ pub struct NoSuchKey {}
 impl fmt::Debug for NoSuchKey {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let mut d = f.debug_struct("NoSuchKey");
+        d.finish_non_exhaustive()
+    }
+}
+
+/// <p>The specified multipart upload part does not exist. Either the part has not been
+/// uploaded, or the part number exceeds the number of parts in the completed object.</p>
+#[derive(Clone, Default, PartialEq)]
+pub struct NoSuchPart {}
+
+impl fmt::Debug for NoSuchPart {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let mut d = f.debug_struct("NoSuchPart");
         d.finish_non_exhaustive()
     }
 }
@@ -34592,6 +34939,7 @@ mod tests {
         require_default::<GetObjectRetentionOutput>();
         require_default::<GetObjectTaggingOutput>();
         require_default::<GetObjectTorrentOutput>();
+        require_default::<GetPartOutput>();
         require_default::<GetPublicAccessBlockOutput>();
         require_default::<HeadBucketOutput>();
         require_default::<HeadObjectOutput>();
@@ -34764,6 +35112,7 @@ mod tests {
         require_clone::<GetObjectTaggingInput>();
         require_clone::<GetObjectTaggingOutput>();
         require_clone::<GetObjectTorrentInput>();
+        require_clone::<GetPartInput>();
         require_clone::<GetPublicAccessBlockInput>();
         require_clone::<GetPublicAccessBlockOutput>();
         require_clone::<HeadBucketInput>();
@@ -34937,6 +35286,7 @@ mod tests {
         require_default::<GetObjectRetentionOutput>();
         require_default::<GetObjectTaggingOutput>();
         require_default::<GetObjectTorrentOutput>();
+        require_default::<GetPartOutput>();
         require_default::<GetPublicAccessBlockOutput>();
         require_default::<HeadBucketOutput>();
         require_default::<HeadObjectOutput>();
@@ -35110,6 +35460,7 @@ mod tests {
         require_clone::<GetObjectTaggingInput>();
         require_clone::<GetObjectTaggingOutput>();
         require_clone::<GetObjectTorrentInput>();
+        require_clone::<GetPartInput>();
         require_clone::<GetPublicAccessBlockInput>();
         require_clone::<GetPublicAccessBlockOutput>();
         require_clone::<HeadBucketInput>();
@@ -40550,6 +40901,137 @@ pub mod builders {
                 expected_bucket_owner,
                 key,
                 request_payer,
+            })
+        }
+    }
+
+    /// A builder for [`GetPartInput`]
+    #[derive(Default)]
+    pub struct GetPartInputBuilder {
+        bucket: Option<BucketName>,
+
+        checksum_mode: Option<ChecksumMode>,
+
+        expected_bucket_owner: Option<AccountId>,
+
+        key: Option<ObjectKey>,
+
+        part_number: Option<PartNumber>,
+
+        range: Option<Range>,
+
+        request_payer: Option<RequestPayer>,
+
+        upload_id: Option<MultipartUploadId>,
+    }
+
+    impl GetPartInputBuilder {
+        pub fn set_bucket(&mut self, field: BucketName) -> &mut Self {
+            self.bucket = Some(field);
+            self
+        }
+
+        pub fn set_checksum_mode(&mut self, field: Option<ChecksumMode>) -> &mut Self {
+            self.checksum_mode = field;
+            self
+        }
+
+        pub fn set_expected_bucket_owner(&mut self, field: Option<AccountId>) -> &mut Self {
+            self.expected_bucket_owner = field;
+            self
+        }
+
+        pub fn set_key(&mut self, field: ObjectKey) -> &mut Self {
+            self.key = Some(field);
+            self
+        }
+
+        pub fn set_part_number(&mut self, field: PartNumber) -> &mut Self {
+            self.part_number = Some(field);
+            self
+        }
+
+        pub fn set_range(&mut self, field: Option<Range>) -> &mut Self {
+            self.range = field;
+            self
+        }
+
+        pub fn set_request_payer(&mut self, field: Option<RequestPayer>) -> &mut Self {
+            self.request_payer = field;
+            self
+        }
+
+        pub fn set_upload_id(&mut self, field: MultipartUploadId) -> &mut Self {
+            self.upload_id = Some(field);
+            self
+        }
+
+        #[must_use]
+        pub fn bucket(mut self, field: BucketName) -> Self {
+            self.bucket = Some(field);
+            self
+        }
+
+        #[must_use]
+        pub fn checksum_mode(mut self, field: Option<ChecksumMode>) -> Self {
+            self.checksum_mode = field;
+            self
+        }
+
+        #[must_use]
+        pub fn expected_bucket_owner(mut self, field: Option<AccountId>) -> Self {
+            self.expected_bucket_owner = field;
+            self
+        }
+
+        #[must_use]
+        pub fn key(mut self, field: ObjectKey) -> Self {
+            self.key = Some(field);
+            self
+        }
+
+        #[must_use]
+        pub fn part_number(mut self, field: PartNumber) -> Self {
+            self.part_number = Some(field);
+            self
+        }
+
+        #[must_use]
+        pub fn range(mut self, field: Option<Range>) -> Self {
+            self.range = field;
+            self
+        }
+
+        #[must_use]
+        pub fn request_payer(mut self, field: Option<RequestPayer>) -> Self {
+            self.request_payer = field;
+            self
+        }
+
+        #[must_use]
+        pub fn upload_id(mut self, field: MultipartUploadId) -> Self {
+            self.upload_id = Some(field);
+            self
+        }
+
+        pub fn build(self) -> Result<GetPartInput, BuildError> {
+            let bucket = self.bucket.ok_or_else(|| BuildError::missing_field("bucket"))?;
+            let checksum_mode = self.checksum_mode;
+            let expected_bucket_owner = self.expected_bucket_owner;
+            let key = self.key.ok_or_else(|| BuildError::missing_field("key"))?;
+            let part_number = self.part_number.ok_or_else(|| BuildError::missing_field("part_number"))?;
+            let range = self.range;
+            let request_payer = self.request_payer;
+            let upload_id = self.upload_id.ok_or_else(|| BuildError::missing_field("upload_id"))?;
+            Ok(GetPartInput {
+                bucket,
+                checksum_mode,
+                expected_bucket_owner,
+                key,
+                part_number,
+                range,
+                request_payer,
+                upload_id,
             })
         }
     }
@@ -54092,6 +54574,137 @@ pub mod builders {
                 expected_bucket_owner,
                 key,
                 request_payer,
+            })
+        }
+    }
+
+    /// A builder for [`GetPartInput`]
+    #[derive(Default)]
+    pub struct GetPartInputBuilder {
+        bucket: Option<BucketName>,
+
+        checksum_mode: Option<ChecksumMode>,
+
+        expected_bucket_owner: Option<AccountId>,
+
+        key: Option<ObjectKey>,
+
+        part_number: Option<PartNumber>,
+
+        range: Option<Range>,
+
+        request_payer: Option<RequestPayer>,
+
+        upload_id: Option<MultipartUploadId>,
+    }
+
+    impl GetPartInputBuilder {
+        pub fn set_bucket(&mut self, field: BucketName) -> &mut Self {
+            self.bucket = Some(field);
+            self
+        }
+
+        pub fn set_checksum_mode(&mut self, field: Option<ChecksumMode>) -> &mut Self {
+            self.checksum_mode = field;
+            self
+        }
+
+        pub fn set_expected_bucket_owner(&mut self, field: Option<AccountId>) -> &mut Self {
+            self.expected_bucket_owner = field;
+            self
+        }
+
+        pub fn set_key(&mut self, field: ObjectKey) -> &mut Self {
+            self.key = Some(field);
+            self
+        }
+
+        pub fn set_part_number(&mut self, field: PartNumber) -> &mut Self {
+            self.part_number = Some(field);
+            self
+        }
+
+        pub fn set_range(&mut self, field: Option<Range>) -> &mut Self {
+            self.range = field;
+            self
+        }
+
+        pub fn set_request_payer(&mut self, field: Option<RequestPayer>) -> &mut Self {
+            self.request_payer = field;
+            self
+        }
+
+        pub fn set_upload_id(&mut self, field: MultipartUploadId) -> &mut Self {
+            self.upload_id = Some(field);
+            self
+        }
+
+        #[must_use]
+        pub fn bucket(mut self, field: BucketName) -> Self {
+            self.bucket = Some(field);
+            self
+        }
+
+        #[must_use]
+        pub fn checksum_mode(mut self, field: Option<ChecksumMode>) -> Self {
+            self.checksum_mode = field;
+            self
+        }
+
+        #[must_use]
+        pub fn expected_bucket_owner(mut self, field: Option<AccountId>) -> Self {
+            self.expected_bucket_owner = field;
+            self
+        }
+
+        #[must_use]
+        pub fn key(mut self, field: ObjectKey) -> Self {
+            self.key = Some(field);
+            self
+        }
+
+        #[must_use]
+        pub fn part_number(mut self, field: PartNumber) -> Self {
+            self.part_number = Some(field);
+            self
+        }
+
+        #[must_use]
+        pub fn range(mut self, field: Option<Range>) -> Self {
+            self.range = field;
+            self
+        }
+
+        #[must_use]
+        pub fn request_payer(mut self, field: Option<RequestPayer>) -> Self {
+            self.request_payer = field;
+            self
+        }
+
+        #[must_use]
+        pub fn upload_id(mut self, field: MultipartUploadId) -> Self {
+            self.upload_id = Some(field);
+            self
+        }
+
+        pub fn build(self) -> Result<GetPartInput, BuildError> {
+            let bucket = self.bucket.ok_or_else(|| BuildError::missing_field("bucket"))?;
+            let checksum_mode = self.checksum_mode;
+            let expected_bucket_owner = self.expected_bucket_owner;
+            let key = self.key.ok_or_else(|| BuildError::missing_field("key"))?;
+            let part_number = self.part_number.ok_or_else(|| BuildError::missing_field("part_number"))?;
+            let range = self.range;
+            let request_payer = self.request_payer;
+            let upload_id = self.upload_id.ok_or_else(|| BuildError::missing_field("upload_id"))?;
+            Ok(GetPartInput {
+                bucket,
+                checksum_mode,
+                expected_bucket_owner,
+                key,
+                part_number,
+                range,
+                request_payer,
+                upload_id,
             })
         }
     }

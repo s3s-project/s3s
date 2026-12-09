@@ -936,6 +936,29 @@ fn str_enum_metrics_status() {
 }
 
 #[test]
+fn str_enum_multipart_upload_status() {
+    let variants: [&'static str; 2] = [
+        s3s::dto::MultipartUploadStatus::COMPLETED,
+        s3s::dto::MultipartUploadStatus::IN_PROGRESS,
+    ];
+    for variant in variants {
+        let value = s3s::dto::MultipartUploadStatus::from_static(variant);
+        assert_eq!(value.as_str(), variant);
+        assert_eq!(format!("{value:?}"), format!("MultipartUploadStatus({variant:?})"));
+        let from_string: s3s::dto::MultipartUploadStatus = String::from(variant).into();
+        assert_eq!(from_string.as_str(), variant);
+        let from_str: s3s::dto::MultipartUploadStatus = variant.parse().expect("infallible");
+        assert_eq!(from_str.as_str(), variant);
+        let cow: std::borrow::Cow<'static, str> = s3s::dto::MultipartUploadStatus::from_static(variant).into();
+        assert_eq!(cow, variant);
+    }
+    let unknown: s3s::dto::MultipartUploadStatus = "s3s-unknown-value".parse().expect("infallible");
+    assert_eq!(unknown.as_str(), "s3s-unknown-value");
+    let unknown_from: s3s::dto::MultipartUploadStatus = String::from("s3s-unknown-from-string").into();
+    assert_eq!(unknown_from.as_str(), "s3s-unknown-from-string");
+}
+
+#[test]
 fn str_enum_object_attributes() {
     let variants: [&'static str; 5] = [
         s3s::dto::ObjectAttributes::CHECKSUM,
@@ -4381,6 +4404,49 @@ fn builder_get_object_torrent_input() {
     let err = s3s::dto::builders::GetObjectTorrentInputBuilder::default()
         .build()
         .unwrap_err();
+    assert_eq!(err.to_string(), "Missing field: \"bucket\"");
+}
+
+#[test]
+fn builder_get_part_input() {
+    let mut builder = s3s::dto::GetPartInput::builder();
+    builder.set_bucket(String::from("bucket-a<&>\"中"));
+    builder.set_checksum_mode(Some(s3s::dto::ChecksumMode::from_static("ENABLED")));
+    builder.set_expected_bucket_owner(Some(String::from("expected_bucket_owner-a<&>\"中")));
+    builder.set_key(String::from("key-a<&>\"中"));
+    builder.set_part_number(0);
+    builder.set_range(Some(s3s::dto::Range::Int { first: 0, last: Some(4) }));
+    builder.set_request_payer(Some(s3s::dto::RequestPayer::from_static("requester")));
+    builder.set_upload_id(String::from("upload_id-a<&>\"中"));
+    let value = builder.build().expect("build GetPartInput");
+    assert_eq!(
+        format!("{value:?}"),
+        format!(
+            "GetPartInput {{ bucket: \"bucket-a<&>\\\"中\", checksum_mode: ChecksumMode(\"ENABLED\"), expected_bucket_owner: \"expected_bucket_owner-a<&>\\\"中\", key: \"key-a<&>\\\"中\", part_number: 0, range: {0}, request_payer: RequestPayer(\"requester\"), upload_id: \"upload_id-a<&>\\\"中\", .. }}",
+            format!("{:?}", s3s::dto::Range::Int { first: 0, last: Some(4) })
+        )
+    );
+
+    let value = s3s::dto::builders::GetPartInputBuilder::default()
+        .bucket(String::from("bucket-a<&>\"中"))
+        .checksum_mode(Some(s3s::dto::ChecksumMode::from_static("ENABLED")))
+        .expected_bucket_owner(Some(String::from("expected_bucket_owner-a<&>\"中")))
+        .key(String::from("key-a<&>\"中"))
+        .part_number(0)
+        .range(Some(s3s::dto::Range::Int { first: 0, last: Some(4) }))
+        .request_payer(Some(s3s::dto::RequestPayer::from_static("requester")))
+        .upload_id(String::from("upload_id-a<&>\"中"))
+        .build()
+        .expect("build GetPartInput");
+    assert_eq!(
+        format!("{value:?}"),
+        format!(
+            "GetPartInput {{ bucket: \"bucket-a<&>\\\"中\", checksum_mode: ChecksumMode(\"ENABLED\"), expected_bucket_owner: \"expected_bucket_owner-a<&>\\\"中\", key: \"key-a<&>\\\"中\", part_number: 0, range: {0}, request_payer: RequestPayer(\"requester\"), upload_id: \"upload_id-a<&>\\\"中\", .. }}",
+            format!("{:?}", s3s::dto::Range::Int { first: 0, last: Some(4) })
+        )
+    );
+
+    let err = s3s::dto::builders::GetPartInputBuilder::default().build().unwrap_err();
     assert_eq!(err.to_string(), "Missing field: \"bucket\"");
 }
 
@@ -10579,6 +10645,65 @@ fn dto_ext_get_object_torrent_output() {
         format!(
             "GetObjectTorrentOutput {{ body: {0}, .. }}",
             format!("{:?}", s3s::dto::StreamingBlob::from_bytes(s3s::dto::Body::from_static(b"blob")))
+        )
+    );
+}
+
+#[test]
+fn dto_ext_get_part_input() {
+    let mut value = s3s::dto::GetPartInput {
+        bucket: String::from("bucket-a<&>\"中"),
+        checksum_mode: Some(s3s::dto::ChecksumMode::from_static("")),
+        expected_bucket_owner: Some(String::new()),
+        key: String::from("key-a<&>\"中"),
+        part_number: 0,
+        range: Some(s3s::dto::Range::Int { first: 0, last: Some(4) }),
+        request_payer: Some(s3s::dto::RequestPayer::from_static("")),
+        upload_id: String::from("upload_id-a<&>\"中"),
+    };
+    value.ignore_empty_strings();
+    assert_eq!(
+        format!("{value:?}"),
+        format!(
+            "GetPartInput {{ bucket: \"bucket-a<&>\\\"中\", key: \"key-a<&>\\\"中\", part_number: 0, range: {0}, upload_id: \"upload_id-a<&>\\\"中\", .. }}",
+            format!("{:?}", s3s::dto::Range::Int { first: 0, last: Some(4) })
+        )
+    );
+}
+
+#[test]
+fn dto_ext_get_part_output() {
+    let mut value = s3s::dto::GetPartOutput {
+        accept_ranges: Some(String::new()),
+        body: Some(s3s::dto::StreamingBlob::from_bytes(s3s::dto::Body::from_static(b"blob"))),
+        bucket_key_enabled: Some(true),
+        checksum_crc32: Some(String::new()),
+        checksum_crc32c: Some(String::new()),
+        checksum_crc64nvme: Some(String::new()),
+        checksum_md5: Some(String::new()),
+        checksum_sha1: Some(String::new()),
+        checksum_sha256: Some(String::new()),
+        checksum_sha512: Some(String::new()),
+        checksum_xxhash128: Some(String::new()),
+        checksum_xxhash3: Some(String::new()),
+        checksum_xxhash64: Some(String::new()),
+        content_length: Some(-1),
+        content_range: Some(String::new()),
+        e_tag: Some(s3s::dto::ETag::Strong(String::from("etag"))),
+        multipart_upload_status: Some(s3s::dto::MultipartUploadStatus::from_static("")),
+        request_charged: Some(s3s::dto::RequestCharged::from_static("")),
+        ssekms_key_id: Some(String::new()),
+        server_side_encryption: Some(s3s::dto::ServerSideEncryption::from_static("")),
+        storage_class: Some(s3s::dto::StorageClass::from_static("")),
+        version_id: Some(String::new()),
+    };
+    value.ignore_empty_strings();
+    assert_eq!(
+        format!("{value:?}"),
+        format!(
+            "GetPartOutput {{ body: {0}, bucket_key_enabled: true, content_length: -1, e_tag: {1}, .. }}",
+            format!("{:?}", s3s::dto::StreamingBlob::from_bytes(s3s::dto::Body::from_static(b"blob"))),
+            format!("{:?}", s3s::dto::ETag::Strong(String::from("etag")))
         )
     );
 }

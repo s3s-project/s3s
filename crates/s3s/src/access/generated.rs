@@ -495,6 +495,13 @@ pub trait S3Access: Send + Sync + 'static {
         Ok(())
     }
 
+    /// Checks whether the GetPart request has accesses to the resources.
+    ///
+    /// This method returns `Ok(())` by default.
+    async fn get_part(&self, _req: &mut S3Request<GetPartInput>) -> S3Result<()> {
+        Ok(())
+    }
+
     /// Checks whether the GetPublicAccessBlock request has accesses to the resources.
     ///
     /// This method returns `Ok(())` by default.
