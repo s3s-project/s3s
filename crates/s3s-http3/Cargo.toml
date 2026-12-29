@@ -21,8 +21,8 @@ tokio = { workspace = true, features = ["macros", "rt", "sync", "time"] }
 tokio-util.workspace = true
 tower = { workspace = true, features = ["util"] }
 tracing.workspace = true
-h3 = { version = "0.0.8", features = ["tracing"] }
-h3-quinn = { version = "0.0.10", features = ["tracing"] }
+h3 = { version = "0.0.9", features = ["tracing"] }
+h3-quinn = { version = "0.0.12", features = ["tracing"] }
 quinn = { version = "0.11.11", default-features = false, features = [
   "futures-io",
   "runtime-tokio",

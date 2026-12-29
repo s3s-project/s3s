@@ -59,8 +59,8 @@ bytes.workspace = true
 clap = { workspace = true, optional = true }
 crc32c.workspace = true
 futures.workspace = true
-h3 = { version = "0.0.8", features = ["tracing"], optional = true }
-h3-quinn = { version = "0.0.10", features = ["tracing"], optional = true }
+h3 = { version = "0.0.9", features = ["tracing"], optional = true }
+h3-quinn = { version = "0.0.12", features = ["tracing"], optional = true }
 hex-simd.workspace = true
 http.workspace = true
 hyper-util = { workspace = true, optional = true, features = [
